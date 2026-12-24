@@ -1,0 +1,14 @@
+{
+  "name": "Lista",
+  "short_name": "Lista",
+  "description": "Tarefas e projetos, guardados no seu Google Drive.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f3e7",
+  "theme_color": "#f8f3e7",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }, { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }],
+  "shortcuts": [{ "name": "Nova tarefa", "url": "./index.html#nova" }, { "name": "Hoje", "url": "./index.html#hoje" }]
+}

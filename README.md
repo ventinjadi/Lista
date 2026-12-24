@@ -1,1 +1,23 @@
 # Lista
+Tarefas e projetos pessoais, em PWA: projetos e subprojetos, seções, subtarefas, prioridades, datas, prazos, repetições, etiquetas, filtros, comentários, anexos, lembretes e metas, sem limite de quantidade. Nenhum dado pessoal fica neste repositório.
+
+## Onde ficam os dados
+Na pasta **Lista** do Google Drive da usuária (escopo `drive.file`):
+- `lista.json`: projetos, seções, tarefas abertas, etiquetas, filtros, comentários e preferências;
+- `concluidas-AAAA-MM.json`: histórico de concluídas, um arquivo por mês;
+- `Backups/`: uma cópia por dia, 30 dias; `Anexos/`: arquivos dos comentários.
+
+A pasta é achada por uma marca (`appProperties.lista`), então pode ser movida ou renomeada. Há uma cópia no aparelho (IndexedDB) para funcionar sem internet. Cada registro tem um carimbo `u`; ao sincronizar, vale o mais novo de cada registro. Arquivo com formato desconhecido nunca é sobrescrito.
+
+## Servidor (Supabase)
+- Login: Supabase Auth.
+- Drive: Edge Function `pauta-drive` (mesma conexão Google do Postal). Se o Google pedir nova autorização, reconecte no Postal → Configurações.
+- Lembretes: tabela `lista_reminders` (só título e hora, com RLS), função `lista-push` (Web Push) e o agendamento `lista-lembretes` (pg_cron, a cada minuto).
+- Importação: função `lista-todoist` só lê o Todoist, com o token guardado pelo Mirante.
+
+## Arquivos
+`nucleo.js` (datas, repetições, digitação rápida, filtros, mescla), `dados.js` (Drive, aparelho, lembretes), `app.js` (telas), `index.html`, `sw.js`.
+A cada mudança, aumente a versão em `sw.js` (CACHE e V), em `lista-version` e nos `?v=` do `index.html`.
+
+## Publicação
+Settings > Pages > Deploy from a branch > main / (root). Para o login com Google, autorize https://ventinjadi.github.io/Lista/ e https://ventinjadi.github.io/Lista/index.html em Supabase Auth → Redirect URLs.
