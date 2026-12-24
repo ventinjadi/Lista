@@ -9,6 +9,6 @@
   "display": "standalone",
   "background_color": "#f8f3e7",
   "theme_color": "#f8f3e7",
-  "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }, { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }],
+  "icons": [{ "src": "icone-v2.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }, { "src": "icone-v2.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }],
   "shortcuts": [{ "name": "Nova tarefa", "url": "./index.html#nova" }, { "name": "Hoje", "url": "./index.html#hoje" }]
 }

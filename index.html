@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="lista-version" content="9">
+<meta name="lista-version" content="10">
 <meta name="theme-color" content="#f8f3e7">
 <title>Lista</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icone.svg">
+<link rel="icon" href="icone-v2.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-v2.svg">
 <style>
 :root{--bg:#f8f3e7;--panel:#fffaf1;--side:#f0eade;--line:#ded7c9;--ink:#282725;--muted:#6b645b;--rose:#f2c2db;--rose-ink:#82556c;--yellow:#f7dc83;--blue:#bdd9f4;--green:#cbdcaf;--peach:#f7c8ab;--coal:#282725;--red:#a33e42;
 --p1:#c0506f;--p2:#cf7a3d;--p3:#4f86ba;--p4:#a39a8c;--serif:Georgia,'Times New Roman',serif;--faixa:var(--yellow)}
@@ -113,13 +113,13 @@ input,select,textarea{font-size:16px!important}.tt{font-size:20px!important}
 </style>
 </head>
 <body>
-<section id="login" hidden><form class="cx" id="lf"><img src="icone.svg" alt=""><div><h1>Lista</h1><p class="nota" style="margin-top:6px">Suas tarefas, guardadas no seu Google Drive.</p></div>
+<section id="login" hidden><form class="cx" id="lf"><img src="icone-v2.svg" alt=""><div><h1>Lista</h1><p class="nota" style="margin-top:6px">Suas tarefas, guardadas no seu Google Drive.</p></div>
 <label>E-mail<input id="email" type="email" required autocomplete="email"></label><label>Senha<input id="senha" type="password" required minlength="6" autocomplete="current-password"></label>
 <button class="btn pri">Entrar</button><button class="btn" type="button" id="goog">Entrar com Google</button><button class="btn lv" type="button" id="criar">Criar conta</button><p class="nota" id="lm" role="status"></p></form></section>
 <div id="app" hidden><nav id="lado" aria-label="Navegação"></nav><div class="som" data-a="menu"></div><main id="meio" tabindex="-1"></main><button id="fab" data-a="nova" aria-label="Nova tarefa"></button><nav id="abas" aria-label="Atalhos"></nav></div>
 <section id="inicio" aria-label="Escolher visão" hidden></section>
 <div id="sel" hidden></div><div id="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="nucleo.js?v=9"></script><script src="dados.js?v=9"></script><script src="app.js?v=9"></script>
+<script src="nucleo.js?v=10"></script><script src="dados.js?v=10"></script><script src="app.js?v=10"></script>
 </body>
 </html>
