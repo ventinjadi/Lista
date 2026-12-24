@@ -1,5 +1,5 @@
 // Lista · network-first com cache de reserva + lembretes
-const CACHE = 'lista-shell-v1', V = '1';
+const CACHE = 'lista-shell-v2', V = '2';
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const SHELL = ['./', './index.html', './nucleo.js?v=' + V, './dados.js?v=' + V, './app.js?v=' + V, './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(async c => { await c.addAll(SHELL); await c.add(LIB).catch(() => {}); }).then(() => self.skipWaiting())));
