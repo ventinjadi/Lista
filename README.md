@@ -5,7 +5,7 @@ Tarefas e projetos pessoais, em PWA: projetos e subprojetos, seções, subtarefa
 Na pasta **Lista** do Google Drive da usuária (escopo `drive.file`):
 - `lista.json`: projetos, seções, tarefas abertas, etiquetas, filtros, comentários e preferências;
 - `concluidas-AAAA-MM.json`: histórico de concluídas, um arquivo por mês;
-- `Backups/`: uma cópia por dia, 30 dias; `Anexos/`: arquivos dos comentários.
+- `Backups/`: uma cópia por dia, 30 dias; `Anexos/`: arquivos dos comentários; `Perfis/`: fotos de perfil que ela enviar pelo app.
 
 A pasta é achada por uma marca (`appProperties.lista`), então pode ser movida ou renomeada. Há uma cópia no aparelho (IndexedDB) para funcionar sem internet. Cada registro tem um carimbo `u`; ao sincronizar, vale o mais novo de cada registro. Arquivo com formato desconhecido nunca é sobrescrito.
 
