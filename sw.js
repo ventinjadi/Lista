@@ -1,7 +1,7 @@
 // Lista · network-first com cache de reserva + lembretes
-const CACHE = 'lista-shell-v12', V = '12';
+const CACHE = 'lista-shell-v13', V = '13';
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-const SHELL = ['./', './index.html', './nucleo.js?v=' + V, './dados.js?v=' + V, './app.js?v=' + V, './manifest.webmanifest', './icone-v2.svg', ...['pessoal', 'profissional', 'casa', 'tudo'].flatMap(v => ['./avatar-' + v + '.webp?v=9', './cena-' + v + '.webp?v=9'])];
+const SHELL = ['./', './index.html', './nucleo.js?v=' + V, './dados.js?v=' + V, './cena.js?v=' + V, './app.js?v=' + V, './manifest.webmanifest', './icone-v2.svg', ...['pessoal', 'profissional', 'casa', 'tudo'].flatMap(v => ['./avatar-' + v + '.webp?v=9', './cena-' + v + '.webp?v=9'])];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(async c => { await c.addAll(SHELL); await c.add(LIB).catch(() => {}); }).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('lista-shell-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

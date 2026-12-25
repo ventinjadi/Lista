@@ -22,7 +22,7 @@ Ficam em `prefs` com id `pessoa:…` (nome, foto no Drive e enquadramento); a ta
 - Importação: função `lista-todoist` só lê o Todoist, com o token guardado pelo Mirante.
 
 ## Arquivos
-`nucleo.js` (datas, repetições, digitação rápida, filtros, mescla), `dados.js` (Drive, aparelho, lembretes), `app.js` (telas), `index.html`, `sw.js`.
+`nucleo.js` (datas, repetições, digitação rápida, filtros, mescla), `dados.js` (Drive, aparelho, lembretes), `cena.js` (céu e água animados), `app.js` (telas), `index.html`, `sw.js`.
 A cada mudança, aumente a versão em `sw.js` (CACHE e V), em `lista-version` e nos `?v=` do `index.html`.
 
 ## Publicação
