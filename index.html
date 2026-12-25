@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="lista-version" content="11">
+<meta name="lista-version" content="12">
 <meta name="theme-color" content="#f8f3e7">
 <title>Lista</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -28,7 +28,7 @@ textarea{resize:none;display:block}label{font-size:13px;color:var(--muted);displ
 /* estrutura */
 #app{display:grid;grid-template-columns:292px minmax(0,1fr);height:100dvh}
 #lado{background:var(--side);border-right:1px solid var(--line);overflow-y:auto;padding:14px 10px 30px;overscroll-behavior:contain}
-.marca{display:flex;align-items:center;gap:10px;padding:2px 6px 12px}.marca img{width:34px;height:34px;border-radius:10px}.marca b{font:500 22px/1 var(--serif);flex:1}
+.marca{display:flex;align-items:center;gap:10px;padding:2px 6px 10px}.marca img{width:34px;height:34px;border-radius:10px}.marca b{font:500 22px/1 var(--serif);flex:1}
 .nova{display:flex;align-items:center;gap:9px;width:100%;background:var(--rose);color:#30242a;border-radius:12px;padding:10px 12px;font-weight:650;margin-bottom:8px}.nova:hover{background:#f6cfe3}
 .nv{display:flex;align-items:center;gap:9px;width:100%;min-height:38px;border-radius:10px;padding:0 8px;color:var(--ink);text-decoration:none;position:relative}.nv:hover{background:#0000000a}.nv.on{background:var(--panel);font-weight:650;box-shadow:inset 0 0 0 1px var(--line)}.nv .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nv .n{color:var(--muted);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}.nv .i{color:var(--muted)}
 .pt{width:11px;height:11px;border-radius:4px;flex:none;background:var(--c,#aaa)}.pt.et{border-radius:50%}
@@ -38,7 +38,8 @@ textarea{resize:none;display:block}label{font-size:13px;color:var(--muted);displ
 .pag{max-width:900px;margin:auto;padding:18px 26px 120px}.pag.lg{max-width:none}
 .faixa{background:var(--faixa);border-radius:22px;padding:18px 16px 16px 22px;display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}.faixa .tx{flex:1;min-width:0}.faixa h1{font:500 30px/1.12 var(--serif);letter-spacing:-.4px;overflow-wrap:anywhere}.faixa p{margin-top:6px;font-size:13.5px;color:#3f3a33}.faixa .ic{color:#4c463d}
 .trilha{font-size:12.5px;color:#4c463d;margin-bottom:3px}.trilha button{text-decoration:underline;text-underline-offset:2px}
-#estado{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:8px;text-align:left;border-radius:8px}#estado i{width:8px;height:8px;border-radius:50%;background:#8fb06a;flex:none}#estado.salvando i,#estado.lendo i{background:#d9b84f}#estado.offline i{background:#a39a8c}#estado.erro i{background:var(--red)}
+.guar{display:flex;align-items:center;gap:8px;padding:0 0 10px 8px}#estado{flex:1;min-width:0;display:grid;line-height:1.35}#estado b{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:650}#estado small{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}#estado i{width:8px;height:8px;border-radius:50%;background:#7fa659;flex:none}#estado.salvando i,#estado.lendo i{background:#d9a72f}#estado.offline i{background:#a39a8c}#estado.erro i{background:var(--red)}#estado.erro b{color:var(--red)}
+.disq{width:42px;height:42px;border-radius:12px;background:var(--green);color:#34421f;display:grid;place-items:center;flex:none}.disq:hover{background:#bdd298}.disq:active{transform:scale(.94)}.disq .i{width:22px;height:22px}.indo2 .i{animation:pulsa 1s infinite}@keyframes pulsa{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.indo2 .i{animation:none}}
 .aviso{border:1px solid #e5b8b4;background:#fbe9e4;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.aviso span{flex:1;min-width:200px}
 /* grupos e tarefas */
 .g{margin-bottom:16px;border-radius:14px}.gh{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);min-height:40px;padding-left:4px}.gh h2{font-size:15px;font-weight:700;flex:1;min-width:0;overflow-wrap:anywhere}.gh h2 small{font-weight:500;color:var(--muted);margin-left:7px;font-size:12.5px}.gh .lk{color:var(--rose-ink);font-weight:650;font-size:13.5px;padding:8px}
@@ -125,6 +126,6 @@ label input,label select,label textarea{color:#282725}
 <section id="inicio" aria-label="Escolher visão" hidden></section>
 <div id="sel" hidden></div><div id="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="nucleo.js?v=11"></script><script src="dados.js?v=11"></script><script src="app.js?v=11"></script>
+<script src="nucleo.js?v=12"></script><script src="dados.js?v=12"></script><script src="app.js?v=12"></script>
 </body>
 </html>

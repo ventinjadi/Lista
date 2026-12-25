@@ -99,7 +99,7 @@ async function rodar() {
     if (main && D.meta.backup !== hj) { try { await copiar(main.id, hj); } catch (e) { if (e instanceof ErroRede) throw e; console.warn('backup', e); } D.meta.backup = hj; }
     if (!meu()) return; N.limpar(D.db, Date.now() - 90 * 864e5); const antes = D.ver, s = await subir({ id: main?.id, nome: 'lista.json', pai: raiz, corpo: arquivoJson(D.db) }); if (!meu()) return; D.meta.md5.main = s.md5Checksum; if (antes === D.ver) D.meta.sujo = false;
   }
-  D.ultima = Date.now(); await gravarLocal(); setEstado(D.meta.sujo ? 'salvando' : 'ok'); if (D.meta.sujo) denovo = true;
+  D.ultima = D.meta.ultima = Date.now(); await gravarLocal(); setEstado(D.meta.sujo ? 'salvando' : 'ok'); if (D.meta.sujo) denovo = true;
   await lembretes().catch(e => { if (!(e instanceof ErroRede)) console.warn('lembretes', e); });
 }
 async function copiar(id, dia) { const p = await pasta('backups', 'Backups', D.meta.ids.p_raiz), L = await lista(`'${p}' in parents and trashed=false`, 'id,name'); const nome = 'lista-' + dia + '.json'; if (L.some(x => x.name === nome)) return; await gj(DV + '/' + id + '/copy?fields=id', { method: 'POST', headers: jh, body: JSON.stringify({ name: nome, parents: [p] }) }); const velhos = L.filter(x => /^lista-\d{4}-\d{2}-\d{2}\.json$/.test(x.name)).sort((a, b) => a.name < b.name ? 1 : -1).slice(29); for (const v of velhos) await g(DV + '/' + v.id, { method: 'DELETE' }); }
