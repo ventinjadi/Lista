@@ -212,6 +212,7 @@ function rapida(orig, ctx, ign = [], h = hoje(), ag = agora()) {
   t = t.replace(/https?:\/\/\S+/g, u => '\u0002'.repeat(u.length));
   const P = acharNome(t, '#', ctx.projects || []); if (P) { out.project = P.x.id; usa(P.i, P.f, 'proj'); }
   const S = acharNome(t, '/', (ctx.sections || []).filter(s => s.project === (out.project || ctx.atual))); if (S) { out.section = S.x.id; usa(S.i, S.f, 'sec'); }
+  let Q; while ((Q = acharNome(t, '+', ctx.people || []))) { if (!(out.pess ||= []).includes(Q.x.id)) out.pess.push(Q.x.id); usa(Q.i, Q.f, 'pes'); }
   let L; while ((L = acharNome(t, '@', (ctx.labels || []).map(name => ({ name }))))) { out.labels.push(L.x.name); usa(L.i, L.f, 'lab'); }
   let m; const RL = /(?<![^\s\u0001])@([\p{L}\p{N}_-]+)/u; while ((m = RL.exec(t))) { const nome = orig.slice(m.index + 1, m.index + m[0].length); if (!out.labels.includes(nome)) out.labels.push(nome); usa(m.index, m.index + m[0].length, 'lab'); }
   m = /(?<![^\s\u0001])(?:p|!!)([1-4])(?![\p{L}\p{N}])/u.exec(t); if (m) { out.priority = +m[1]; usa(m.index, m.index + m[0].length, 'p' + m[1]); }
@@ -234,6 +235,10 @@ function termo(bruto, h, db) {
   if (s.startsWith('##')) { const c = curinga(s.slice(2)); return t => { let p = t.project, k = 0; while (p && k++ < 30) { if (c(db.projNome(p))) return true; p = db.projPai(p); } return false; }; }
   if (s[0] === '#') { const c = curinga(s.slice(1)); return t => c(db.projNome(t.project)); }
   if (s[0] === '/') { const c = curinga(s.slice(1)); return t => !!t.section && c(db.secNome(t.section)); }
+  if (s[0] === '+' && !/^\+\s*\d/.test(s)) { const c = curinga(s.slice(1)); return t => db.pessoas(t).some(c); }
+  if ((m = /^(?:pessoa|com|person)\s*:\s*(.+)$/.exec(n))) { const c = curinga(m[1]); return t => db.pessoas(t).some(c); }
+  if (/^(sem pessoas?|no person)$/.test(n)) return t => !db.pessoas(t).length;
+  if (/^(com pessoas?|tem pessoas?)$/.test(n)) return t => db.pessoas(t).length > 0;
   if (s[0] === '@') { const c = curinga(s.slice(1)); return t => t.labels.some(c); }
   if ((m = /^(?:p|prioridade |priority )([1-4])$/.exec(n))) return t => t.priority === +m[1];
   if (/^(sem prioridade|no priority)$/.test(n)) return t => t.priority === 4;

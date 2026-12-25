@@ -106,7 +106,7 @@ async function copiar(id, dia) { const p = await pasta('backups', 'Backups', D.m
 async function carregarMes(m) { if (D.logs[m] && D.meta.md5[m]) return; D.logs[m] ||= {}; await sincronizar(); }
 async function enviarAnexo(f) { const raiz = await pasta('raiz', 'Lista'), p = await pasta('anexos', 'Anexos', raiz), s = await subir({ nome: f.name || 'anexo', pai: p, corpo: f, mime: f.type || 'application/octet-stream' }); return { id: s.id, name: f.name || 'anexo', mime: f.type || '', size: f.size }; }
 
-async function enviarFoto(b, nome) { const raiz = await pasta('raiz', 'Lista'), p = await pasta('perfis', 'Perfis', raiz), s = await subir({ nome, pai: p, corpo: b, mime: 'image/jpeg' }); if (!s?.id) throw Error('o Google não confirmou o envio.'); return s.id; }
+async function enviarFoto(b, nome, papel = 'perfis', dir = 'Perfis') { const raiz = await pasta('raiz', 'Lista'), p = await pasta(papel, dir, raiz), s = await subir({ nome, pai: p, corpo: b, mime: 'image/jpeg' }); if (!s?.id) throw Error('o Google não confirmou o envio.'); return s.id; }
 
 /* ---------- lembretes no celular ---------- */
 let assinatura = null;
