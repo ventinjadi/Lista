@@ -1,5 +1,5 @@
 'use strict';
-/* Lista · cenas: o céu da tela de perfis (segue o relógio) e a água atrás das tarefas. Tudo em cor chapada, sem degradê. */
+/* Lista · cenas: o céu no topo de Hoje (segue o relógio) e a água atrás das tarefas. Tudo em cor chapada, sem degradê. */
 const Cena = (() => {
   const calmo = matchMedia('(prefers-reduced-motion: reduce)'); let ligado = true; const anima = () => ligado && !calmo.matches;
   /* superfície de água: uma fileira de molas; empurrar uma coluna espalha para as vizinhas */
@@ -24,14 +24,16 @@ const Cena = (() => {
   const fase = h => h < 3 ? 'noite' : h < 5.2 ? 'aurora' : h < 12 ? 'manha' : h < 16.6 ? 'tarde' : h < 18 ? 'poente' : 'noite', periodo = h => h >= 3 && h < 12 ? ['Manhã', 'Bom dia'] : h >= 12 && h < 18 ? ['Tarde', 'Boa tarde'] : ['Noite', 'Boa noite'];
   const C = { on: false, raf: 0, mx: .5, my: .4, ax: .5, ay: .4, dentro: 0, barco: .3, mar: new Onda(), cad: [], aves: [], estr: Array.from({ length: 70 }, (_, i) => [((i * 73.13) % 100) / 100, ((i * 37.71) % 62) / 100, .7 + (i % 5) * .28, i]), t0: 0 };
   const farolXY = (w, h) => { const e = Math.min(1, h / 250) * (w < 560 ? .82 : 1); return { x: w * (w < 560 ? .84 : .82), y: h * .7, e }; };
-  function saudar() { const e = document.getElementById('saud'); if (!e) return; const d = new Date(), h = hora(), [p, s] = periodo(h), c = CORES[fase(h)], dia = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }); const t = `<small>${p}</small><b>${s}</b><span>${dia.charAt(0).toUpperCase() + dia.slice(1)} · ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>`; if (e.innerHTML !== t) e.innerHTML = t; e.style.color = c.texto; document.querySelector('meta[name=theme-color]').content = c.ceu; }
+  /* texto do cabeçalho; o app usa ao desenhar Hoje, e aqui ele se atualiza com o relógio */
+  function saud() { const d = new Date(), [p, s] = periodo(hora()), dia = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }); return `<small>${p} · ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small><h1>${s}</h1><span>${dia.charAt(0).toUpperCase() + dia.slice(1)}</span>`; }
+  function saudar() { const e = document.getElementById('saud'), f = document.querySelector('.ceuf'); if (!e) return; const t = saud(); if (e.innerHTML !== t) e.innerHTML = t; const c = CORES[fase(hora())]; f.style.setProperty('--tx', c.texto); f.style.setProperty('--faixa', c.ceu); }
   function nuvem(g, x, y, s) { g.beginPath(); g.arc(x, y, 15 * s, 0, 7); g.arc(x + 19 * s, y - 9 * s, 19 * s, 0, 7); g.arc(x + 42 * s, y - 1 * s, 14 * s, 0, 7); g.rect(x - 2 * s, y - 1 * s, 46 * s, 14.500 * s); g.fill(); }
   function pintaCeu(t) {
     const cv = document.getElementById('ceu'); if (!cv) return; const [g, w, h] = ajusta(cv); if (!w) return; const H = hora(), f = fase(H), c = CORES[f], escuro = f === 'noite' || f === 'aurora', px = (C.ax - .5), py = (C.ay - .5), hz = h * .7;
     g.fillStyle = c.ceu; g.fillRect(0, 0, w, h); g.fillStyle = c.faixa; g.fillRect(0, hz - h * .15, w, h * .2);
     if (escuro) for (const [x, y, r, i] of C.estr) { const X = x * w - px * 10 * r, Y = y * h - py * 6 * r, d = C.dentro ? Math.hypot(X - C.mx * w, Y - C.my * h) : 999, b = d < 90 ? 1 + (90 - d) / 45 : 1; g.globalAlpha = Math.min(1, (.45 + .35 * Math.sin(t * 1.4 + i)) * b); g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(X, Y, r * b, 0, 7); g.fill(); } g.globalAlpha = 1;
     /* sol das 5h às 18h; lua das 18h às 5h */
-    const sol = H >= 5 && H < 18, u = sol ? (H - 5) / 13 : ((H + 24 - 18) % 24) / 11, ini = w < 560 ? .76 : .34, sx = w * (ini + (.96 - ini) * u) - px * 16, sy = hz + 8 - Math.sin(Math.PI * u) * h * .5 - py * 10, r = Math.min(34, h * .125);
+    const sol = H >= 5 && H < 18, u = sol ? (H - 5) / 13 : ((H + 24 - 18) % 24) / 11, ini = w < 560 ? .72 : .44, sx = w * (ini + (.96 - ini) * u) - px * 16, sy = hz + 8 - Math.sin(Math.PI * u) * h * .5 - py * 10, r = Math.min(34, h * .125);
     if (sol) { const v = C.dentro && Math.hypot(sx - C.mx * w, sy - C.my * h) < r * 2.4 ? 1.16 : 1; g.fillStyle = f === 'poente' ? '#f9c48f' : '#fbe8ae'; g.beginPath(); g.arc(sx, sy, r * 1.45 * v + Math.sin(t * 1.6) * 1.5, 0, 7); g.fill(); g.fillStyle = f === 'poente' ? '#e5532f' : '#f7c948'; g.beginPath(); g.arc(sx, sy, r * v, 0, 7); g.fill(); }
     else { g.fillStyle = '#f5edd3'; g.beginPath(); g.arc(sx, sy, r * .86, 0, 7); g.fill(); g.fillStyle = '#e2d7b4'; for (const [a, b, q] of [[-.3, -.2, .17], [.25, .15, .22], [-.1, .42, .12]]) { g.beginPath(); g.arc(sx + a * r, sy + b * r, q * r, 0, 7); g.fill(); } }
     g.fillStyle = c.nuvem; for (const [x, y, s, v] of [[.3, .3, 1.05, 5], [.46, .11, .7, 3.500], [.7, .27, .9, 6.500], [.93, .13, .6, 4]]) { const L = w + 140; nuvem(g, ((x * w + t * v) % L + L) % L - 80 - px * 30 * s, y * h - py * 12 * s, s * Math.min(1, h / 230)); }
@@ -49,10 +51,13 @@ const Cena = (() => {
     /* mar e saveiro, que navega até o ponteiro */
     C.mar.larg(w); C.mar.passo(); g.fillStyle = c.mar[0]; C.mar.traca(g, hz + 6, h, t, 3, .8, 0, .45);
     const bx = C.barco * w, by = hz + h * .075 + Math.sin(t * 1.3) * 2.500, q = Math.min(1, h / 240), dir = C.dir || 1; g.save(); g.translate(bx, by); g.rotate(Math.sin(t * 1.1) * .045); g.scale(dir * q, q); g.fillStyle = escuro ? '#d8d3c4' : '#fffaf1'; g.beginPath(); g.moveTo(3, -44); g.quadraticCurveTo(31, -22, 25, -7); g.lineTo(3, -7); g.fill(); g.fillStyle = '#d63b3b'; g.beginPath(); g.moveTo(-3, -36); g.lineTo(-3, -7); g.lineTo(-20, -7); g.fill(); g.fillStyle = escuro ? '#4a3440' : '#7a4632'; g.fillRect(-1.500, -48, 3, 44); g.beginPath(); g.moveTo(-28, -4); g.lineTo(32, -4); g.lineTo(22, 9); g.lineTo(-19, 9); g.fill(); g.restore();
-    g.fillStyle = c.mar[1]; C.mar.traca(g, hz + h * .11, h, t, 4, 1.05, 2, .8); g.fillStyle = '#141414'; C.mar.traca(g, h - h * .075, h, t, 5, .9, 4, .7);
+    g.fillStyle = c.mar[1]; C.mar.traca(g, hz + h * .13, h, t, 4, 1.05, 2, .8);
   }
-  function giraCeu(ms) { C.raf = 0; if (!C.on || document.hidden) return; C.ax += (C.mx - C.ax) * .06; C.ay += (C.my - C.ay) * .06; const alvo = C.dentro ? Math.min(.95, Math.max(.05, C.mx)) : .3 + Math.sin(ms / 9000) * .1, dv = (alvo - C.barco) * .006; if (Math.abs(dv) > .0004) C.dir = dv > 0 ? 1 : -1; C.barco += dv; pintaCeu(ms / 1000); if (anima()) C.raf = requestAnimationFrame(giraCeu); }
-  function ceu(on) { C.on = on; if (on) { saudar(); if (!C.raf) C.raf = requestAnimationFrame(giraCeu); } else if (on === false) aguaVai(); }
+  function giraCeu(ms) { C.raf = 0; if (!C.on || pausado || document.hidden) return; C.ax += (C.mx - C.ax) * .06; C.ay += (C.my - C.ay) * .06; const alvo = C.dentro ? Math.min(.95, Math.max(.05, C.mx)) : .3 + Math.sin(ms / 9000) * .1, dv = (alvo - C.barco) * .006; if (Math.abs(dv) > .0004) C.dir = dv > 0 ? 1 : -1; C.barco += dv; pintaCeu(ms / 1000); if (anima()) C.raf = requestAnimationFrame(giraCeu); }
+  let pausado = false;
+  function ceu(on) { C.on = on; if (on) { saudar(); if (!C.raf && !pausado) C.raf = requestAnimationFrame(giraCeu); } else C.dentro = 0; }
+  /* a tela de perfis cobre tudo: enquanto ela está aberta, nada anima atrás */
+  function pausa(p) { pausado = p; if (!p) { if (C.on) ceu(true); aguaVai(); } }
 
   /* ---------- água atrás das tarefas ---------- */
   const A = { on: false, raf: 0, ult: 0, o: new Onda(), niv: .16, alvo: .16, cor: '#7fc3dd', gotas: [], lx: null, ly: 0, lt: 0, mexe: 0 };
@@ -61,15 +66,17 @@ const Cena = (() => {
     g.globalAlpha = .26; A.o.traca(g, topo - 9, h, t, 7, .55, 0, .7); g.globalAlpha = .26; A.o.traca(g, topo + 7, h, t, 6, .8, 2.400, 1); g.globalAlpha = .24; A.o.traca(g, topo + 28, h, t, 5, .65, 4.600, .6);
     g.globalAlpha = .75; A.gotas = A.gotas.filter(p => { p.vy += .32; p.x += p.vx; p.y += p.vy; if (p.vy > 0 && p.y > topo) { A.o.empurra(p.x, p.r * .35, 2); return false; } g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); return p.y < h; }); g.globalAlpha = 1; return m;
   }
-  function giraAgua(ms) { A.raf = 0; if (!A.on || document.hidden || C.on) return; /* parada, desenha a ~30 quadros por segundo para poupar bateria */ if (ms - A.mexe < 2500 || A.gotas.length || ms - A.ult > 30) { A.ult = ms; pintaAgua(ms / 1000); } if (anima()) A.raf = requestAnimationFrame(giraAgua); }
-  const aguaVai = () => { if (A.on && !A.raf && !C.on) A.raf = requestAnimationFrame(giraAgua); };
+  function giraAgua(ms) { A.raf = 0; if (!A.on || pausado || document.hidden) return; /* parada, desenha a ~30 quadros por segundo para poupar bateria */ if (ms - A.mexe < 2500 || A.gotas.length || ms - A.ult > 30) { A.ult = ms; pintaAgua(ms / 1000); } if (anima()) A.raf = requestAnimationFrame(giraAgua); }
+  const aguaVai = () => { if (A.on && !A.raf && !pausado) A.raf = requestAnimationFrame(giraAgua); };
   function agua(niv, on = true) { ligado = on; A.on = true; A.alvo = Math.max(.1, Math.min(.62, niv)); aguaVai(); }
   function mexer(x, y, tipo) { if (!anima() || !A.w) return; const n = performance.now(), dx = A.lx === null ? 0 : x - A.lx, dy = A.lx === null ? 0 : y - A.ly, dt = Math.max(8, n - A.lt); A.lx = x; A.ly = y; A.lt = n; if (dt > 180) return; const v = Math.min(3.2, Math.hypot(dx, dy) / dt), perto = y > A.topo - 30 ? 1 : .5; A.o.empurra(x, (dy < -Math.abs(dx) ? -1 : 1) * v * 3 * perto * (tipo === 'touch' ? 1.4 : 1), 4); A.mexe = n; aguaVai(); }
   function pingo(x = (A.w || 300) / 2, forca = 9) { if (!anima() || !A.w) return; A.mexe = performance.now(); A.o.empurra(x, forca, 6); for (let k = 0; k < 9; k++) A.gotas.push({ x: x + (k - 4) * 5, y: A.topo, vx: (k - 4) * .55, vy: -4 - ((k * 37) % 9) * .55, r: 2 + (k * 13 % 5) * .7 }); aguaVai(); }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const ini = document.getElementById('inicio'), meio = document.getElementById('meio'), pos = e => { const r = document.getElementById('ceu').getBoundingClientRect(); C.dentro = 1; const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height; if (ny > .6 && ny < 1.15) C.mar.empurra(e.clientX - r.left, Math.min(2.500, Math.abs(nx - C.mx) * 60), 3); C.mx = nx; C.my = Math.min(1.1, ny); };
-    ini.addEventListener('pointermove', pos); ini.addEventListener('pointerleave', () => C.dentro = 0); document.querySelector('.ceu').addEventListener('pointerdown', e => { pos(e); const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (y > r.height * .7) C.mar.empurra(x, 9, 5); else if (['noite', 'aurora'].includes(fase(hora()))) C.cad.push({ x, y, v: 0 }); else C.aves.forEach(a => { a.vx += (a.f - 2) * .004; a.vy -= .012; }); });
+    const meio = document.getElementById('meio');
+    const pos = e => { const cv = document.getElementById('ceu'); if (!cv) return false; const r = cv.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height; C.dentro = nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1 ? 1 : 0; if (!C.dentro) return false; if (ny > .55) C.mar.empurra(nx * r.width, Math.min(2.500, Math.abs(nx - C.mx) * 60), 3); C.mx = nx; C.my = ny; return r; };
+    meio.addEventListener('pointermove', pos); meio.addEventListener('pointerleave', () => C.dentro = 0);
+    meio.addEventListener('pointerdown', e => { if (!e.target.closest('.ceuf') || e.target.closest('button')) return; const r = pos(e); if (!r || !anima()) return; const x = e.clientX - r.left, y = e.clientY - r.top; if (y > r.height * .7) C.mar.empurra(x, 9, 5); else if (['noite', 'aurora'].includes(fase(hora()))) C.cad.push({ x, y, v: 0 }); else C.aves.forEach(a => { a.vx += (a.f - 2) * .004; a.vy -= .012; }); });
     const rel = f => e => { const r = document.getElementById('agua').getBoundingClientRect(); f(e, r); };
     meio.addEventListener('pointermove', rel((e, r) => { if (e.pointerType !== 'touch') mexer(e.clientX - r.left, e.clientY - r.top); })); meio.addEventListener('pointerleave', () => A.lx = null);
     meio.addEventListener('touchmove', rel((e, r) => { const t = e.touches[0]; if (t) mexer(t.clientX - r.left, t.clientY - r.top, 'touch'); }), { passive: true }); meio.addEventListener('touchend', () => A.lx = null, { passive: true });
@@ -77,6 +84,6 @@ const Cena = (() => {
     addEventListener('resize', () => { if (C.on && !C.raf) C.raf = requestAnimationFrame(giraCeu); aguaVai(); });
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (C.on) ceu(true); aguaVai(); } });
-  setInterval(() => { if (C.on && !document.hidden) { saudar(); if (!C.raf) C.raf = requestAnimationFrame(giraCeu); } }, 15000);
-  return { ceu, agua, pingo, _: { A, C } };
+  setInterval(() => { if (C.on && !pausado && !document.hidden) { saudar(); if (!C.raf) C.raf = requestAnimationFrame(giraCeu); } }, 15000);
+  return { ceu, saud, pausa, agua, pingo, _: { A, C } };
 })();
