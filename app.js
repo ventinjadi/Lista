@@ -428,26 +428,55 @@ function opcoesVisao() {
   const p = () => { const v = visao(), c = (k, L, at) => `<div class="chs">${L.map(([a, n]) => `<button class="ch${a === at || (a === 'nenhum' && at === 'padrao' && k === 'grupo') ? ' on' : ''}" data-k="${k}" data-v="${a}">${n}</button>`).join('')}</div>`; b.innerHTML = `<label>Mostrar como</label>${c('layout', lay, v.layout)}${v.layout !== 'calendario' && V.t !== 'breve' ? `<label>Agrupar por</label>${c('grupo', g, v.grupo)}<label>Ordenar por</label>${c('ord', [['padrao', V.t === 'p' ? 'Minha ordem' : 'Automática'], ['data', 'Data'], ['prioridade', 'Prioridade'], ['nome', 'Nome'], ['criada', 'Mais novas']], v.ord)}` : ''}${V.t === 'p' ? `<label class="liga"><input type="checkbox" ${v.feitas ? 'checked' : ''}>Mostrar concluídas</label>` : ''}`; const x = b.querySelector('input'); if (x) x.onchange = () => setV({ feitas: x.checked ? 1 : 0 }); }; p(); b.onclick = e => { const o = e.target.closest('[data-k]'); if (o) { setV({ [o.dataset.k]: o.dataset.v }); p(); } };
 }
 
-/* ---------- arrastar (mouse: puxa; toque: segura e puxa) ---------- */
+/* ---------- arrastar (mouse: puxa; toque: segura e puxa) ----------
+   Na lista do projeto: subir/descer escolhe o lugar; ir para a direita/esquerda escolhe o nível (vira ou deixa de ser subtarefa). */
+const nvDe = x => +x.style.getPropertyValue('--nv') || 0, PASSO = 26;
+/* entre quais linhas e em que nível a tarefa cairia */
+function lugar(g, x, y) {
+  const L = [...g.querySelectorAll('.t[data-arr]')].filter(e => !ar.fam.has(e.dataset.id)); let k = L.findIndex(e => { const r = e.getBoundingClientRect(); return y < r.top + r.height / 2; }); if (k < 0) k = L.length;
+  const ant = L[k - 1], prox = L[k], tA = ant && pega('tasks', ant.dataset.id), min = prox ? nvDe(prox) : 0, max = Math.max(min, ant ? nvDe(ant) + (tA?.ok ? 0 : 1) : 0);
+  const nv = Math.min(max, Math.max(min, ar.nv0 + Math.trunc((x - g.getBoundingClientRect().left - ar.xr) / 22)));
+  let pai = null, dep = null, j = k - 1; while (j >= 0 && nvDe(L[j]) > nv) j--; if (j >= 0 && nvDe(L[j]) === nv) dep = L[j]; while (j >= 0 && nvDe(L[j]) >= nv) j--; if (nv && j >= 0) pai = L[j];
+  return { ant, prox, nv, pai, dep: dep?.dataset.id || null, antes: prox && nvDe(prox) === nv ? prox.dataset.id : null };
+}
+
 let ar = null;
-function comecar(e, el) { const id = el.dataset.id, F = document.createElement('div'); F.className = 'fant'; F.textContent = textoPuro(pega('tasks', id)?.content || ''); document.body.append(F); el.classList.add('indo'); const l = document.createElement('div'); l.className = 'linha'; ar = { ...ar, id, el, F, l, on: true }; navigator.vibrate?.(12); getSelection()?.removeAllRanges(); mover(e); }
+function comecar(e, el) { const id = el.dataset.id, F = document.createElement('div'); F.className = 'fant'; F.textContent = textoPuro(pega('tasks', id)?.content || ''); document.body.append(F); const fam = new Set([id, ...descend(id).map(x => x.id)]); document.querySelectorAll('#meio .t[data-id]').forEach(x => { if (fam.has(x.dataset.id)) x.classList.add('indo'); }); const l = document.createElement('div'); l.className = 'linha'; ar = { ...ar, id, el, F, l, fam, nv0: nvDe(el), xr: ar.x0 - (el.closest('.g')?.getBoundingClientRect().left || 0), on: true }; document.body.classList.add('arrastando'); fecharToast(); navigator.vibrate?.(12); getSelection()?.removeAllRanges(); mover(e); }
 function mover(e) {
-  ar.F.style.left = Math.min(e.clientX + 12, innerWidth - 200) + 'px'; ar.F.style.top = e.clientY - 18 + 'px'; ar.x = e.clientX; ar.y = e.clientY; document.querySelectorAll('.alvo').forEach(x => x.classList.remove('alvo')); ar.l.remove(); ar.alvo = null; const em = document.elementFromPoint(e.clientX, e.clientY), g = em?.closest('[data-drop]'); if (!g) return; const drop = JSON.parse(g.dataset.drop), orden = drop.man || drop.od; ar.alvo = { drop, antes: null, orden };
-  if (!orden) return g.classList.add('alvo'); const L = [...g.querySelectorAll('.t[data-arr]')].filter(x => x !== ar.el); let alvo = null; for (const x of L) { const r = x.getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { alvo = x; break; } } g.style.position = 'relative'; const rg = g.getBoundingClientRect(), ult = L[L.length - 1], yy = alvo ? alvo.getBoundingClientRect().top : ult ? ult.getBoundingClientRect().bottom : rg.top + 42; ar.l.style.top = yy - rg.top - 1 + 'px'; ar.l.style.left = alvo ? alvo.getBoundingClientRect().left - rg.left + 'px' : 0; g.append(ar.l); ar.alvo.antes = alvo?.dataset.id || null; ar.alvo.L = L.map(x => x.dataset.id);
+  ar.F.style.left = Math.min(e.clientX + 12, innerWidth - 200) + 'px'; ar.F.style.top = e.clientY - 18 + 'px'; ar.x = e.clientX; ar.y = e.clientY; document.querySelectorAll('.alvo,.pai').forEach(x => x.classList.remove('alvo', 'pai')); ar.l.remove(); ar.alvo = null; const em = document.elementFromPoint(e.clientX, e.clientY), g = em?.closest('[data-drop]'); if (!g) return; const drop = JSON.parse(g.dataset.drop), orden = drop.man || drop.od; ar.alvo = { drop, antes: null, orden };
+  if (!orden) return g.classList.add('alvo');
+  if (drop.man) {
+    const p = lugar(g, e.clientX, e.clientY), rg = g.getBoundingClientRect(), ref = p.ant || p.prox, base = ref ? ref.getBoundingClientRect().left - rg.left - nvDe(ref) * PASSO : 0, topo = p.ant ? p.ant.getBoundingClientRect().bottom : p.prox ? p.prox.getBoundingClientRect().top : (g.querySelector('.gh') || g).getBoundingClientRect()[g.querySelector('.gh') ? 'bottom' : 'top'];
+    g.style.position = 'relative'; ar.l.style.top = topo - rg.top - 1 + 'px'; ar.l.style.left = base + p.nv * PASSO + 'px'; g.append(ar.l); p.pai?.classList.add('pai'); ar.alvo = { drop, pai: p.pai?.dataset.id || null, dep: p.dep, antes: p.antes };
+    const n = ar.alvo.pai && textoPuro(pega('tasks', ar.alvo.pai)?.content || ''); if (ar.nomePai !== n) { ar.nomePai = n; ar.F.innerHTML = esc(textoPuro(pega('tasks', ar.id)?.content || '')) + (n ? `<small>${i('sub')}Sub de ${esc(n)}</small>` : ''); } return;
+  }
+  const L = [...g.querySelectorAll('.t[data-arr]')].filter(x => x !== ar.el); let alvo = null; for (const x of L) { const r = x.getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { alvo = x; break; } } g.style.position = 'relative'; const rg = g.getBoundingClientRect(), ult = L[L.length - 1], yy = alvo ? alvo.getBoundingClientRect().top : ult ? ult.getBoundingClientRect().bottom : rg.top + 42; ar.l.style.top = yy - rg.top - 1 + 'px'; ar.l.style.left = alvo ? alvo.getBoundingClientRect().left - rg.left + 'px' : 0; g.append(ar.l); ar.alvo.antes = alvo?.dataset.id || null; ar.alvo.L = L.map(x => x.dataset.id);
 }
 function soltar() {
-  const { id, alvo: a, el, F, l } = ar; F.remove(); l.remove(); el.classList.remove('indo'); document.querySelectorAll('.alvo').forEach(x => x.classList.remove('alvo')); ar = null; const t = pega('tasks', id); if (!a || !t) return; const dr = a.drop, fam = new Set([id, ...descend(id).map(x => x.id)]); if (a.antes && fam.has(a.antes)) return;
+  const { id, alvo: a, el, F, l } = ar; F.remove(); l.remove(); document.body.classList.remove('arrastando'); document.querySelectorAll('.indo,.alvo,.pai').forEach(x => x.classList.remove('indo', 'alvo', 'pai')); ar = null; const t = pega('tasks', id); if (!a || !t) return; const dr = a.drop, fam = new Set([id, ...descend(id).map(x => x.id)]); if (a.antes && fam.has(a.antes)) return; if (dr.man) return encaixar(t, a);
   agir('Tarefa movida', () => {
     const m = {}; if ('date' in dr) { if (dr.date === null) m.due = undefined; else if (t.due?.date !== dr.date) m.due = N.comData(t.due, dr.date); } if (dr.priority) m.priority = dr.priority;
-    if (dr.project) { m.project = dr.project; m.section = dr.section ?? null; if (dr.man) { const ref = a.antes && pega('tasks', a.antes), par = ref ? ref.parent || null : null; m.parent = par; const L = irmaos(dr.project, dr.section, par).filter(x => x.id !== id).sort(ordem), k = ref ? L.findIndex(x => x.id === ref.id) : L.length, p = L[k - 1]?.o, n = L[k]?.o; if (p === undefined) m.o = (n ?? 2) - 1; else if (n === undefined) m.o = p + 1; else if (n - p > 1e-6) m.o = (p + n) / 2; else { L.splice(k, 0, t); L.forEach((x, j) => { if (x.id !== id) mudar(x.id, { o: j + 1 }); else m.o = j + 1; }); } } else if (t.project !== dr.project) m.parent = null; if (t.project !== dr.project || t.section !== m.section) descend(id).forEach(x => mudar(x.id, { project: dr.project, section: m.section })); }
+    if (dr.project) { m.project = dr.project; m.section = dr.section ?? null; if (t.project !== dr.project) m.parent = null; if (t.project !== dr.project || t.section !== m.section) descend(id).forEach(x => mudar(x.id, { project: dr.project, section: m.section })); }
     if (dr.od && !(m.due || t.due)?.time) { const L = a.L.filter(x => x !== id); L.splice(a.antes ? L.indexOf(a.antes) : L.length, 0, id); L.forEach((x, j) => { if (x === id) m.od = j + 1; else if (!pega('tasks', x)?.due?.time) mudar(x, { od: j + 1 }); }); } mudar(id, m);
+  });
+}
+/* põe a tarefa (com as subtarefas dela) embaixo do pai escolhido, logo depois de "dep" ou antes de "antes" */
+function encaixar(t, { drop, pai, dep, antes }) {
+  const P = pai && pega('tasks', pai), project = drop.project, section = (P ? P.section : drop.section) || null, secs = new Set((X.secs[project] || []).map(x => x.id)), raiz = x => !x.parent || !pega('tasks', x.parent);
+  const todos = P ? X.filhos[pai] || [] : (X.proj[project] || []).filter(x => raiz(x) && (secs.has(x.section) ? x.section : null) === section).sort(ordem), L = todos.filter(x => x.id !== t.id), pos = id => L.findIndex(x => x.id === id);
+  const k = dep ? pos(dep) + 1 : antes ? pos(antes) : L.length, eraPai = raiz(t) ? null : t.parent; if (eraPai === (pai || null) && todos.findIndex(x => x.id === t.id) === k) return;
+  const nome = x => { const n = textoPuro(x.content); return n.length > 40 ? n.slice(0, 40) + '…' : n; };
+  agir(P && eraPai !== pai ? 'Agora é subtarefa de “' + nome(P) + '”' : !P && eraPai ? 'Deixou de ser subtarefa' : 'Tarefa movida', () => {
+    const m = { project, section, parent: pai || null }, p = L[k - 1]?.o, n = L[k]?.o; if (P && project === 'inbox' && P.v) m.v = P.v;
+    if (p === undefined) m.o = (n ?? 2) - 1; else if (n === undefined) m.o = p + 1; else if (n - p > 1e-6) m.o = (p + n) / 2; else { L.splice(k, 0, t); L.forEach((x, j) => { if (x.id !== t.id) mudar(x.id, { o: j + 1 }); else m.o = j + 1; }); }
+    mudar(t.id, m); if (P?.col) mudar(pai, { col: 0 }); descend(t.id).forEach(x => { if (x.project !== project || (x.section || null) !== section || (m.v && x.v !== m.v)) mudar(x.id, { project, section, ...(m.v ? { v: m.v } : {}) }); });
   });
 }
 $('meio').addEventListener('pointerdown', e => { if (e.button || sel.size) return; const el = e.target.closest('[data-arr]'); if (!el || e.target.closest('button,a,input')) return; ar = { x0: e.clientX, y0: e.clientY, el0: el, pid: e.pointerId, toque: e.pointerType !== 'mouse' }; if (ar.toque) ar.tm = setTimeout(() => ar && comecar(e, el), 380); });
 addEventListener('pointermove', e => { if (!ar || e.pointerId !== ar.pid) return; if (ar.on) return mover(e); if (Math.hypot(e.clientX - ar.x0, e.clientY - ar.y0) > 6) { if (ar.toque) { clearTimeout(ar.tm); ar = null; } else comecar(e, ar.el0); } });
 addEventListener('touchmove', e => { if (ar?.on) e.preventDefault(); }, { passive: false });
 let solto = 0; addEventListener('pointerup', () => { if (!ar) return; clearTimeout(ar.tm); if (ar.on) { solto = Date.now(); soltar(); } else ar = null; }); addEventListener('pointercancel', () => { if (!ar) return; clearTimeout(ar.tm); if (ar.on) { ar.alvo = null; soltar(); } ar = null; }); addEventListener('contextmenu', e => { if (ar) e.preventDefault(); });
-setInterval(() => { if (!ar?.on) return; const m = $('meio'), r = m.getBoundingClientRect(), v = ar.y < r.top + 60 ? -9 : ar.y > r.bottom - 90 ? 9 : 0; if (v) m.scrollTop += v; const q = document.querySelector('.qd'); if (q) { const w = ar.x < r.left + 40 ? -11 : ar.x > r.right - 40 ? 11 : 0; if (w) q.scrollLeft += w; } }, 16);
+setInterval(() => { if (!ar?.on) return; const m = $('meio'), r = m.getBoundingClientRect(), v = ar.y < r.top + 60 ? -9 : ar.y > r.bottom - 90 ? 9 : 0; if (v) { const s0 = m.scrollTop; m.scrollTop += v; if (m.scrollTop !== s0) mover({ clientX: ar.x, clientY: ar.y }); } const q = document.querySelector('.qd'); if (q) { const w = ar.x < r.left + 40 ? -11 : ar.x > r.right - 40 ? 11 : 0; if (w) q.scrollLeft += w; } }, 16);
 
 /* ---------- toques ---------- */
 const AC = {
