@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="lista-version" content="17">
+<meta name="lista-version" content="18">
 <meta name="theme-color" content="#f8f3e7">
 <title>Lista</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -52,7 +52,7 @@ textarea{resize:none;display:block}label{font-size:13px;color:var(--muted);displ
 .add{display:flex;align-items:center;gap:8px;color:var(--muted);min-height:40px;padding:0 9px;width:100%;font-size:14px}.add:hover{color:var(--rose-ink)}.add svg{color:var(--rose-ink)}
 .vz{text-align:center;color:var(--muted);padding:44px 16px}.vz b{display:block;font:500 21px/1.3 var(--serif);color:var(--ink);margin-bottom:5px}
 .linha{position:absolute;left:0;right:0;height:3px;background:var(--rose-ink);border-radius:3px;pointer-events:none;z-index:4}.fant{position:fixed;z-index:99;background:var(--panel);border:1px solid var(--rose-ink);border-radius:12px;padding:9px 14px;max-width:290px;box-shadow:0 12px 34px #30291e33;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.alvo{background:#f2c2db44}.indo{opacity:.35}.fant small{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;margin-top:2px}.fant small .i{width:14px;height:14px;flex:none}.t.pai{background:#f2c2db44;border-radius:10px}.linha::before{content:'';position:absolute;left:-4px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--rose-ink)}.arrastando,.arrastando *{cursor:grabbing!important}
-@media(hover:hover){#meio .t[data-arr]:hover::before{content:'';position:absolute;left:-13px;top:15px;width:8px;height:14px;background:radial-gradient(circle,var(--muted) 1.3px,#0000 1.6px) 0 0/4px 5px;opacity:.65;cursor:grab}.arrastando #meio .t::before{display:none}}
+@media(hover:hover){#meio .t[data-arr]:hover::before{content:'';position:absolute;left:-24px;top:0;bottom:0;width:26px;background:radial-gradient(circle,var(--muted) 1.3px,#0000 1.6px) 11px 15px/4px 5px;-webkit-mask:linear-gradient(#000,#000) 11px 15px/8px 15px no-repeat;mask:linear-gradient(#000,#000) 11px 15px/8px 15px no-repeat;opacity:.65;cursor:grab}.arrastando #meio .t::before{display:none}}
 /* quadro */
 .qd{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding-bottom:14px;scroll-snap-type:x proximity}.qd .g{flex:0 0 290px;min-width:0;background:var(--side);padding:4px 8px 6px;scroll-snap-align:start}.qd .t{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:7px;padding:2px 2px 4px}.qd .gh{border:0}
 /* calendário */
@@ -133,6 +133,6 @@ label input,label select,label textarea{color:#282725}
 <section id="inicio" aria-label="Escolher perfil" hidden><div id="iniC"></div></section>
 <div id="sel" hidden></div><div id="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="nucleo.js?v=17"></script><script src="dados.js?v=17"></script><script src="cena.js?v=17"></script><script src="app.js?v=17"></script>
+<script src="nucleo.js?v=18"></script><script src="dados.js?v=18"></script><script src="cena.js?v=18"></script><script src="app.js?v=18"></script>
 </body>
 </html>

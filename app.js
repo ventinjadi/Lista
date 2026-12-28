@@ -472,7 +472,7 @@ function encaixar(t, { drop, pai, dep, antes }) {
     mudar(t.id, m); if (P?.col) mudar(pai, { col: 0 }); descend(t.id).forEach(x => { if (x.project !== project || (x.section || null) !== section || (m.v && x.v !== m.v)) mudar(x.id, { project, section, ...(m.v ? { v: m.v } : {}) }); });
   });
 }
-$('meio').addEventListener('pointerdown', e => { if (e.button || sel.size) return; const el = e.target.closest('[data-arr]'); if (!el || e.target.closest('button,a,input')) return; ar = { x0: e.clientX, y0: e.clientY, el0: el, pid: e.pointerId, toque: e.pointerType !== 'mouse' }; if (ar.toque) ar.tm = setTimeout(() => ar && comecar(e, el), 380); });
+$('meio').addEventListener('pointerdown', e => { if (e.button || sel.size) return; const el = e.target.closest('[data-arr]'); if (!el || e.target.closest('button:not(.ck):not(.seta),a,input')) return; ar = { x0: e.clientX, y0: e.clientY, el0: el, pid: e.pointerId, toque: e.pointerType !== 'mouse' }; if (ar.toque) ar.tm = setTimeout(() => ar && comecar(e, el), 380); });
 addEventListener('pointermove', e => { if (!ar || e.pointerId !== ar.pid) return; if (ar.on) return mover(e); if (Math.hypot(e.clientX - ar.x0, e.clientY - ar.y0) > 6) { if (ar.toque) { clearTimeout(ar.tm); ar = null; } else comecar(e, ar.el0); } });
 addEventListener('touchmove', e => { if (ar?.on) e.preventDefault(); }, { passive: false });
 let solto = 0; addEventListener('pointerup', () => { if (!ar) return; clearTimeout(ar.tm); if (ar.on) { solto = Date.now(); soltar(); } else ar = null; }); addEventListener('pointercancel', () => { if (!ar) return; clearTimeout(ar.tm); if (ar.on) { ar.alvo = null; soltar(); } ar = null; }); addEventListener('contextmenu', e => { if (ar) e.preventDefault(); });
