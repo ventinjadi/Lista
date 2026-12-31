@@ -80,9 +80,9 @@ function sincronizar() {
 function tratar(e) { if (e instanceof ErroRede || !navigator.onLine) return setEstado('offline', D.meta.sujo ? 'Sem internet. Está salvo neste aparelho e vai para o Drive quando voltar.' : 'Sem internet.'); console.warn(e); setEstado('erro', e.message || 'Não consegui salvar no Drive.', e.code); }
 /* tarefas ditadas ao Claude: chegam pela tabela lista_entrada, viram tarefas na Entrada e só saem de lá depois de salvas no Drive */
 async function receber() {
-  const { data, error } = await sb.from('lista_entrada').select('id,content,descricao,v,created_at').order('created_at'); if (error) throw error;
+  const { data, error } = await sb.from('lista_entrada').select('id,content,descricao,v,due,created_at').order('created_at'); if (error) throw error;
   let n = 0, o = Math.max(0, ...vivos('tasks').filter(t => t.project === 'inbox' && !t.parent).map(t => t.o || 0));
-  for (const e of data || []) { if (D.db.tasks[e.id]) continue; D.db.tasks[e.id] = { id: e.id, content: e.content, project: 'inbox', section: null, parent: null, priority: 4, labels: [], o: ++o, at: Date.parse(e.created_at) || Date.now(), v: e.v, ...(e.descricao ? { desc: e.descricao } : {}), u: Date.now() }; n++; }
+  for (const e of data || []) { if (D.db.tasks[e.id]) continue; D.db.tasks[e.id] = { id: e.id, content: e.content, project: 'inbox', section: null, parent: null, priority: 4, labels: [], o: ++o, at: Date.parse(e.created_at) || Date.now(), v: e.v, ...(e.descricao ? { desc: e.descricao } : {}), ...(N.okData(e.due) ? { due: { date: e.due } } : {}), u: Date.now() }; n++; }
   return { ids: (data || []).map(e => e.id), n };
 }
 async function rodar() {

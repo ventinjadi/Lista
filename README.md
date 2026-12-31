@@ -19,7 +19,7 @@ Ficam em `prefs` com id `pessoa:…` (nome, foto no Drive e enquadramento); a ta
 - Login: Supabase Auth.
 - Drive: Edge Function `pauta-drive` (mesma conexão Google do Postal). Se o Google pedir nova autorização, reconecte no Postal → Configurações.
 - Lembretes: tabela `lista_reminders` (só título e hora, com RLS), função `lista-push` (Web Push) e o agendamento `lista-lembretes` (pg_cron, a cada minuto).
-- Tarefas ditadas ao Claude: tabela `lista_entrada` (RLS; o app só lê e apaga). Ao sincronizar, cada linha vira uma tarefa na Entrada, na visão indicada, e só é apagada depois de salva no Drive.
+- Tarefas ditadas ao Claude: tabela `lista_entrada` (RLS; o app só lê e apaga). Ao sincronizar, cada linha vira uma tarefa na Entrada, na visão indicada e com a data (`due`), se houver, e só é apagada depois de salva no Drive.
 - Importação: função `lista-todoist` só lê o Todoist, com o token guardado pelo Mirante.
 
 ## Arquivos
