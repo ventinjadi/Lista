@@ -78,6 +78,13 @@ function sincronizar() {
   rodando = rodar().catch(tratar).finally(() => { rodando = null; if (denovo) { denovo = false; clearTimeout(pushT); pushT = setTimeout(sincronizar, 800); } }); return rodando;
 }
 function tratar(e) { if (e instanceof ErroRede || !navigator.onLine) return setEstado('offline', D.meta.sujo ? 'Sem internet. Está salvo neste aparelho e vai para o Drive quando voltar.' : 'Sem internet.'); console.warn(e); setEstado('erro', e.message || 'Não consegui salvar no Drive.', e.code); }
+/* tarefas ditadas ao Claude: chegam pela tabela lista_entrada, viram tarefas na Entrada e só saem de lá depois de salvas no Drive */
+async function receber() {
+  const { data, error } = await sb.from('lista_entrada').select('id,content,descricao,v,created_at').order('created_at'); if (error) throw error;
+  let n = 0, o = Math.max(0, ...vivos('tasks').filter(t => t.project === 'inbox' && !t.parent).map(t => t.o || 0));
+  for (const e of data || []) { if (D.db.tasks[e.id]) continue; D.db.tasks[e.id] = { id: e.id, content: e.content, project: 'inbox', section: null, parent: null, priority: 4, labels: [], o: ++o, at: Date.parse(e.created_at) || Date.now(), v: e.v, ...(e.descricao ? { desc: e.descricao } : {}), u: Date.now() }; n++; }
+  return { ids: (data || []).map(e => e.id), n };
+}
 async function rodar() {
   if (!navigator.onLine) throw new ErroRede();
   const dono = D.user.id, meu = () => D.user?.id === dono; if (D.meta.sujo) setEstado('salvando'); else if (!D.ultima) setEstado('lendo');
@@ -90,6 +97,8 @@ async function rodar() {
     const m = N.mesclar(D.db, r); D.db = m.db; mudou = m.mudou; D.meta.md5.main = main.md5Checksum; if (m.falta) D.meta.sujo = true; else if (!D.meta.logSujo.length && !m.falta) D.meta.sujo = false;
   }
   if (!main) D.meta.sujo = true;
+  const ent = await receber().catch(e => { console.warn('entrada', e); return { ids: [], n: 0 }; }); if (!meu()) return;
+  if (ent.n) { D.meta.sujo = true; mudou = true; }
   const hj = N.hoje(), meses = new Set([hj.slice(0, 7), N.maisMes(hj, -1, 1).slice(0, 7), ...Object.keys(D.logs)]);
   for (const m of meses) { const a = de(LOGN(m)); if (a && a.md5Checksum !== D.meta.md5[m]) { const r = await (await baixar(a.id)).json().catch(() => null); if (!meu()) return; if (!logOk(r)) throw Error('O arquivo ' + LOGN(m) + ' no Drive está com formato inválido. Não mexi nele.'); const x = N.mesclarLog(D.logs[m] || {}, r.itens); D.logs[m] = x.log; mudou ||= x.mudou; D.meta.md5[m] = a.md5Checksum; if (x.falta && !D.meta.logSujo.includes(m)) D.meta.logSujo.push(m); } }
   D.mesesNoDrive = arqs.map(a => /^concluidas-(\d{4}-\d{2})\.json$/.exec(a.name)?.[1]).filter(Boolean).sort().reverse();
@@ -99,6 +108,7 @@ async function rodar() {
     if (main && D.meta.backup !== hj) { try { await copiar(main.id, hj); } catch (e) { if (e instanceof ErroRede) throw e; console.warn('backup', e); } D.meta.backup = hj; }
     if (!meu()) return; N.limpar(D.db, Date.now() - 90 * 864e5); const antes = D.ver, s = await subir({ id: main?.id, nome: 'lista.json', pai: raiz, corpo: arquivoJson(D.db) }); if (!meu()) return; D.meta.md5.main = s.md5Checksum; if (antes === D.ver) D.meta.sujo = false;
   }
+  if (ent.ids.length) { const { error } = await sb.from('lista_entrada').delete().in('id', ent.ids); if (error) console.warn('entrada', error); }
   D.ultima = D.meta.ultima = Date.now(); await gravarLocal(); setEstado(D.meta.sujo ? 'salvando' : 'ok'); if (D.meta.sujo) denovo = true;
   await lembretes().catch(e => { if (!(e instanceof ErroRede)) console.warn('lembretes', e); });
 }
